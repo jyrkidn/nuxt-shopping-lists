@@ -6,12 +6,16 @@
     @add="createList"
   >
     <template #user-meta>
+      <span class="font-mono text-[11px] text-(--ink-faint)">
+        {{ user?.email ?? 'Signed out' }}
+      </span>
+      <span class="mx-2 font-mono text-[11px] text-(--ink-faint)" aria-hidden="true">·</span>
       <button
         type="button"
-        class="cursor-default font-mono text-[11px] text-(--ink-faint) hover:text-(--ink-muted)"
+        class="cursor-default font-mono text-[11px] text-(--ink-faint) underline-offset-2 hover:text-(--ink-muted) hover:underline"
         @click="handleSignOut"
       >
-        {{ user?.email ?? 'Sign in' }}
+        Sign out
       </button>
     </template>
   </ListsOverview>
