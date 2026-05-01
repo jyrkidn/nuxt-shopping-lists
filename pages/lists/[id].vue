@@ -204,6 +204,8 @@ const sorting = async (event) => {
 </script>
 
 <style>
+@reference "../../assets/css/main.css";
+
 .ghost {
   @apply opacity-50 bg-red-50 border-solid border border-red-400;
 }

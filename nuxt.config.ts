@@ -1,6 +1,15 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  compatibilityDate: '2026-05-01',
+
   ssr: false,
+
+  experimental: {
+    // Required with Nuxt 4 + Vite 7: without this, the dev server's
+    // vite:serverCreated hook never fires with isServer=true, so the
+    // vite-node IPC socket env var is never set and SSR rendering fails.
+    viteEnvironmentApi: true,
+  },
 
   modules: [
     // ... other modules
@@ -12,7 +21,7 @@ export default defineNuxtConfig({
 
   postcss: {
     plugins: {
-      tailwindcss: {},
+      '@tailwindcss/postcss': {},
       autoprefixer: {},
     },
   },
