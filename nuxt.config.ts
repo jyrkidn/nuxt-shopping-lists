@@ -15,7 +15,33 @@ export default defineNuxtConfig({
     // ... other modules
     'nuxt-vuefire',
     '@pinia/nuxt',
+    '@vite-pwa/nuxt',
   ],
+
+  pwa: {
+    registerType: 'autoUpdate',
+    devOptions: { enabled: false },
+    manifest: {
+      name: 'Lists',
+      short_name: 'Lists',
+      description: 'Shared shopping lists.',
+      theme_color: '#1a1814',
+      background_color: '#fef2f2',
+      display: 'standalone',
+      orientation: 'portrait',
+      start_url: '/',
+      scope: '/',
+      lang: 'en',
+      icons: [
+        { src: '/logo/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/logo/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    },
+    workbox: {
+      navigateFallback: '/',
+      globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+    },
+  },
 
   css: ['~/assets/css/main.css'],
 

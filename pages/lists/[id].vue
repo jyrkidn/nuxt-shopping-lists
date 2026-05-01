@@ -30,6 +30,8 @@ const itemsRef = collection(firestore, 'lists', route.params.id, 'items')
 
 const list = useDocument(listRef)
 
+useHead({ title: () => list.value?.title || 'List' })
+
 watch(list, (next) => {
   if (next === null) {
     throw createError({ statusCode: 404, statusMessage: 'List not found', fatal: true })

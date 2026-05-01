@@ -71,6 +71,8 @@
 <script setup>
 import { signInWithEmailAndPassword } from "firebase/auth"
 
+useHead({ title: 'Sign in' })
+
 const auth = useFirebaseAuth()
 const route = useRoute()
 

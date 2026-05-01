@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fbf2ef"></rect>
+
+  
+  <g fill="#1a1814" opacity="0.08">
+    <circle cx="80" cy="80" r="3"></circle><circle cx="120" cy="80" r="3"></circle><circle cx="160" cy="80" r="3"></circle>
+    <circle cx="200" cy="80" r="3"></circle><circle cx="240" cy="80" r="3"></circle><circle cx="280" cy="80" r="3"></circle>
+    <circle cx="320" cy="80" r="3"></circle><circle cx="360" cy="80" r="3"></circle><circle cx="400" cy="80" r="3"></circle>
+  </g>
+
+  
+  <g transform="translate(140 220)">
+    <path d="M0 36h44" stroke="#1a1814" stroke-width="22" stroke-linecap="round"></path>
+    <path d="M44 36l40 44 60 64 154-176" stroke="#1a1814" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+    <circle cx="120" cy="244" r="16" fill="#1a1814"></circle>
+    <circle cx="196" cy="244" r="16" fill="#1a1814"></circle>
+  </g>
+
+  
+  <text x="540" y="320" font-family="Geist, system-ui, sans-serif" font-size="140" font-weight="500" letter-spacing="-4" fill="#1a1814">Lists</text>
+  <text x="544" y="380" font-family="Geist, system-ui, sans-serif" font-size="28" font-weight="400" fill="#6b665e">Shopping &amp; todo, kept simple.</text>
+
+  
+  <text x="80" y="580" font-family="JetBrains Mono, ui-monospace, monospace" font-size="22" fill="#a39c91" letter-spacing="1.5">LISTS.JYRKI.DEV</text>
+</svg>
