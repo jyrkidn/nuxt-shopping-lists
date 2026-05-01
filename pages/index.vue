@@ -5,6 +5,16 @@
     @delete="deleteList"
     @add="createList"
   >
+    <template #banner>
+      <InstallBanner
+        v-if="installPrompt.shouldShow.value"
+        :is-ios="installPrompt.isIos.value"
+        :can-prompt="installPrompt.canPrompt.value"
+        @install="installPrompt.install"
+        @dismiss="installPrompt.dismiss"
+      />
+    </template>
+
     <template #user-meta>
       <span class="font-mono text-[11px] text-(--ink-faint)">
         {{ user?.email ?? 'Signed out' }}
@@ -34,6 +44,8 @@ definePageMeta({ middleware: ['auth'] })
 const firestore = useFirestore()
 const auth = useFirebaseAuth()
 const user = useCurrentUser()
+
+const installPrompt = useInstallPrompt()
 
 const lists = useCollection(collection(firestore, 'lists'))
 

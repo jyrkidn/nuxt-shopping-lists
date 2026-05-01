@@ -59,6 +59,8 @@ function confirmDelete(list: List) {
       </label>
     </header>
 
+    <slot name="banner" />
+
     <div class="scrollbar-hide animate-screen-in flex-1 overflow-auto pb-24">
       <div class="px-5 pt-1">
         <SwipeRow

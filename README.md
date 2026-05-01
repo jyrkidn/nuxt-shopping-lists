@@ -1,12 +1,11 @@
 # Nuxt Shopping Lists
 
-Nuxt 4 SPA backed by Firebase (Firestore + Auth) via VueFire, with Pinia for state and Tailwind 4 for styling. Deployed to Firebase Hosting.
+Nuxt 4 SPA backed by Firebase (Firestore + Auth) via VueFire, with Pinia for state and Tailwind 4 for styling. Deployed to Cloudflare Pages.
 
 ## Requirements
 
 - Node.js **20+** (Nuxt 4 requirement)
 - A Firebase project with Firestore and Authentication enabled
-- The Firebase CLI for deploys: `npm install -g firebase-tools`
 
 ## Setup
 
@@ -53,15 +52,3 @@ Runs at <http://localhost:3000>.
 npm run generate   # static SPA build → .output/public
 npm run preview    # preview the build locally
 ```
-
-## Deploy to Firebase Hosting
-
-The project is configured to deploy to the Firebase project listed in `.firebaserc`.
-
-```bash
-firebase login          # one-time
-npm run generate
-firebase deploy --only hosting
-```
-
-`firebase.json` points hosting at `.output/public` and rewrites all routes to `/index.html` so client-side routing works.
