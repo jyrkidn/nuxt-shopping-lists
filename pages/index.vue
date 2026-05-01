@@ -1,25 +1,90 @@
 <template>
-    <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div class="bg-white rounded-lg flex justify-between" v-for="list in lists" :key="list.id">
-            <NuxtLink :to="`/lists/${list.id}`" class="grow block p-3 flex items-center">
-                <span>{{ list.title }}</span>
-            </NuxtLink>
-        </div>
-        <NuxtLink to="/lists/create" class="bg-white block p-3 rounded-lg">
-			+ Add
-		</NuxtLink>
-    </div>
+  <ListsOverview
+    :lists="mappedLists"
+    @open="openList"
+    @delete="deleteList"
+    @add="createList"
+  >
+    <template #user-meta>
+      <button
+        type="button"
+        class="cursor-default font-mono text-[11px] text-(--ink-faint) hover:text-(--ink-muted)"
+        @click="handleSignOut"
+      >
+        {{ user?.email ?? 'Sign in' }}
+      </button>
+    </template>
+  </ListsOverview>
 </template>
 
 <script setup>
-import { useCollection } from 'vuefire'
-import { collection } from 'firebase/firestore'
+import { useCollection, useFirestore, useCurrentUser, useFirebaseAuth } from 'vuefire'
+import {
+  collection, doc, addDoc, getDocs,
+  collectionGroup, query, where, writeBatch, onSnapshot,
+} from 'firebase/firestore'
+import { signOut } from 'firebase/auth'
 
-definePageMeta({
-  middleware: ['auth'],
-})
+definePageMeta({ middleware: ['auth'] })
 
 const firestore = useFirestore()
+const auth = useFirebaseAuth()
+const user = useCurrentUser()
 
 const lists = useCollection(collection(firestore, 'lists'))
+
+// Per-list open items, derived from a collectionGroup subscription. We need
+// each item's parent list id, which VueFire's serializer drops, so we go
+// through onSnapshot directly.
+const openItemsByList = ref(new Map())
+let unsubOpenItems = null
+
+onMounted(() => {
+  const q = query(collectionGroup(firestore, 'items'), where('is_bought', '==', false))
+  unsubOpenItems = onSnapshot(q, (snap) => {
+    const next = new Map()
+    snap.forEach(d => {
+      const listId = d.ref.parent.parent?.id
+      if (!listId) return
+      const arr = next.get(listId) ?? []
+      arr.push({ id: d.id, text: d.get('name') ?? '', done: false })
+      next.set(listId, arr)
+    })
+    openItemsByList.value = next
+  })
+})
+
+onUnmounted(() => unsubOpenItems?.())
+
+const mappedLists = computed(() =>
+  (lists.value ?? []).map(l => ({
+    id: l.id,
+    name: l.title ?? '',
+    items: openItemsByList.value.get(l.id) ?? [],
+  }))
+)
+
+function openList(id) {
+  return navigateTo(`/lists/${id}`)
+}
+
+async function createList() {
+  const docRef = await addDoc(collection(firestore, 'lists'), { title: 'New list' })
+  await navigateTo(`/lists/${docRef.id}`)
+}
+
+async function deleteList(id) {
+  const itemsRef = collection(firestore, 'lists', id, 'items')
+  const snap = await getDocs(itemsRef)
+  const batch = writeBatch(firestore)
+  snap.forEach(d => batch.delete(d.ref))
+  batch.delete(doc(firestore, 'lists', id))
+  await batch.commit()
+}
+
+async function handleSignOut() {
+  if (!window.confirm('Sign out?')) return
+  await signOut(auth)
+  await navigateTo('/login')
+}
 </script>

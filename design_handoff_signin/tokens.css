@@ -1,0 +1,94 @@
+/* Lists app — design tokens for Tailwind 4 (CSS-first @theme). */
+
+/* Static design tokens — exposed as Tailwind utilities (e.g. text-ink, bg-bg, font-display, shadow-card). */
+@theme {
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-display: "Geist", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --shadow-card-sm: 0 1px 2px rgb(26 24 20 / 0.04), 0 0 0 0.5px rgb(26 24 20 / 0.04);
+  --shadow-card-md: 0 4px 16px rgb(26 24 20 / 0.06), 0 0 0 0.5px rgb(26 24 20 / 0.05);
+
+  --radius-row: 0;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+}
+
+/*
+  Theme palettes — applied via [data-theme] on any ancestor.
+  These are CSS custom properties (NOT @theme) so they cascade and can be
+  overridden per-subtree without rebuilding Tailwind utilities.
+
+  Use in templates as: bg-[--bg], text-[--ink], border-[--line], etc.
+*/
+:root,
+[data-theme="warm"] {
+  --bg: #fbf2ef;
+  --surface: #ffffff;
+  --surface-2: #fdf6f3;
+  --ink: #1a1814;
+  --ink-muted: #6b665e;
+  --ink-faint: #a39c91;
+  --line: rgb(26 24 20 / 0.08);
+  --line-strong: rgb(26 24 20 / 0.14);
+  --accent: #d97757;
+  --accent-soft: rgb(217 119 87 / 0.12);
+  --danger: #c2410c;
+}
+
+[data-theme="paper"] {
+  --bg: #f6f3ec;
+  --surface: #fffdf8;
+  --surface-2: #f0ece3;
+  --ink: #18160f;
+  --ink-muted: #6a655a;
+  --ink-faint: #a39d8d;
+  --line: rgb(24 22 15 / 0.08);
+  --line-strong: rgb(24 22 15 / 0.14);
+  --accent: #2f6b4f;
+  --accent-soft: rgb(47 107 79 / 0.12);
+  --danger: #c2410c;
+}
+
+[data-theme="cool"] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #ebedf0;
+  --ink: #0f1115;
+  --ink-muted: #5e6470;
+  --ink-faint: #9ba1ad;
+  --line: rgb(15 17 21 / 0.08);
+  --line-strong: rgb(15 17 21 / 0.14);
+  --accent: #3a5cff;
+  --accent-soft: rgb(58 92 255 / 0.10);
+  --danger: #c2410c;
+}
+
+[data-theme="midnight"] {
+  --bg: #14110d;
+  --surface: #1f1b15;
+  --surface-2: #2a251d;
+  --ink: #f0ebe2;
+  --ink-muted: #9d978a;
+  --ink-faint: #5d574d;
+  --line: rgb(240 235 226 / 0.08);
+  --line-strong: rgb(240 235 226 / 0.14);
+  --accent: #e0a878;
+  --accent-soft: rgb(224 168 120 / 0.14);
+  --danger: #d97757;
+}
+
+/* Hide native scrollbars, keep scroll. */
+.scrollbar-hide::-webkit-scrollbar { width: 0; height: 0; }
+.scrollbar-hide { scrollbar-width: none; }
+
+/* Subtle screen-in entrance for swapped views. */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-screen-in { animation: screen-in 0.28s cubic-bezier(.2,.7,.3,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-screen-in { animation-duration: 0.01ms; }
+}

@@ -43,8 +43,10 @@
 </template>
 
 <script setup>
-const auth = useFirebaseAuth()
 import { signInWithEmailAndPassword } from "firebase/auth";
+
+const auth = useFirebaseAuth()
+const route = useRoute()
 
 const state = reactive({ email: '', password: '', error: '' })
 
@@ -52,6 +54,8 @@ const login = async () => {
     state.error = ''
     try {
         await signInWithEmailAndPassword(auth, state.email, state.password)
+        const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+        await navigateTo(redirect)
     } catch (error) {
         state.error = `An error occured (${error.code}). Please try again.`
     }

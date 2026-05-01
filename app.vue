@@ -1,16 +1,16 @@
 <template>
-  <main class="px-5 py-5">
-    <Header />
-
+  <div data-theme="warm" class="h-dvh bg-(--bg) text-(--ink)">
     <NuxtPage />
-  </main>
+  </div>
 </template>
 
 <script setup>
 useHead({
   title: 'Shopping List',
-  htmlAttrs: {
-    class: 'bg-red-50'
-  }
+  link: [
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap' },
+  ],
 })
 </script>
