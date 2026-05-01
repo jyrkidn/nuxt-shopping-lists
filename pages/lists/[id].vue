@@ -65,8 +65,12 @@ function goBack() {
   return navigateTo('/')
 }
 
+function touchList() {
+  return updateDoc(listRef, { updated_at: Timestamp.now() })
+}
+
 async function renameList(_id, name) {
-  await updateDoc(listRef, { title: name })
+  await updateDoc(listRef, { title: name, updated_at: Timestamp.now() })
 }
 
 async function deleteList() {
@@ -79,30 +83,42 @@ async function deleteList() {
 }
 
 async function addItem(_id, text) {
-  await addDoc(itemsRef, {
-    name: text,
-    is_bought: false,
-    sort_order: (openItems.value?.length ?? 0) + 1,
-    updated_at: Timestamp.now(),
-  })
+  await Promise.all([
+    addDoc(itemsRef, {
+      name: text,
+      is_bought: false,
+      sort_order: (openItems.value?.length ?? 0) + 1,
+      updated_at: Timestamp.now(),
+    }),
+    touchList(),
+  ])
 }
 
 async function toggleItem(_id, itemId) {
   const it = (openItems.value ?? []).find(i => i.id === itemId)
        ?? (boughtItems.value ?? []).find(i => i.id === itemId)
   if (!it) return
-  await updateDoc(doc(itemsRef, itemId), {
-    is_bought: !it.is_bought,
-    updated_at: Timestamp.now(),
-  })
+  await Promise.all([
+    updateDoc(doc(itemsRef, itemId), {
+      is_bought: !it.is_bought,
+      updated_at: Timestamp.now(),
+    }),
+    touchList(),
+  ])
 }
 
 async function changeItem(_id, itemId, text) {
-  await updateDoc(doc(itemsRef, itemId), { name: text })
+  await Promise.all([
+    updateDoc(doc(itemsRef, itemId), { name: text }),
+    touchList(),
+  ])
 }
 
 async function removeItem(_id, itemId) {
-  await deleteDoc(doc(itemsRef, itemId))
+  await Promise.all([
+    deleteDoc(doc(itemsRef, itemId)),
+    touchList(),
+  ])
 }
 
 async function reorderItems(_id, items) {
@@ -113,6 +129,7 @@ async function reorderItems(_id, items) {
   open.forEach((it, idx) => {
     batch.update(doc(itemsRef, it.id), { sort_order: open.length - idx })
   })
+  batch.update(listRef, { updated_at: Timestamp.now() })
   await batch.commit()
 }
 </script>

@@ -35,7 +35,7 @@
 import { useCollection, useFirestore, useCurrentUser, useFirebaseAuth } from 'vuefire'
 import {
   collection, doc, addDoc, getDocs,
-  collectionGroup, query, where, writeBatch, onSnapshot,
+  collectionGroup, query, where, writeBatch, onSnapshot, Timestamp,
 } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
 
@@ -72,20 +72,26 @@ onMounted(() => {
 
 onUnmounted(() => unsubOpenItems?.())
 
-const mappedLists = computed(() =>
-  (lists.value ?? []).map(l => ({
-    id: l.id,
-    name: l.title ?? '',
-    items: openItemsByList.value.get(l.id) ?? [],
-  }))
-)
+const mappedLists = computed(() => {
+  const tsOf = (l) => l.updated_at?.toMillis?.() ?? 0
+  return [...(lists.value ?? [])]
+    .sort((a, b) => tsOf(b) - tsOf(a))
+    .map(l => ({
+      id: l.id,
+      name: l.title ?? '',
+      items: openItemsByList.value.get(l.id) ?? [],
+    }))
+})
 
 function openList(id) {
   return navigateTo(`/lists/${id}`)
 }
 
 async function createList() {
-  const docRef = await addDoc(collection(firestore, 'lists'), { title: 'New list' })
+  const docRef = await addDoc(collection(firestore, 'lists'), {
+    title: 'New list',
+    updated_at: Timestamp.now(),
+  })
   await navigateTo(`/lists/${docRef.id}`)
 }
 
