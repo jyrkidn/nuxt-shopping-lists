@@ -4,6 +4,11 @@ export default defineNuxtConfig({
 
   ssr: false,
 
+  // Always build a plain static SPA. Without this, Nitro detects Cloudflare's
+  // build environment (Workers Builds) and switches to the cloudflare-module
+  // preset, which writes its own Wrangler config and replaces our Worker.
+  nitro: { preset: 'static' },
+
   experimental: {
     // Required with Nuxt 4 + Vite 7: without this, the dev server's
     // vite:serverCreated hook never fires with isServer=true, so the
