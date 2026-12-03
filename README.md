@@ -65,13 +65,3 @@ npm run admin -- import <file> [--replace] # restore / migrate
 ```
 
 Add `--local` to any command to target `wrangler dev`. Passwords must be at least 12 characters.
-
-## Migrating from Firebase
-
-```bash
-npm i --no-save firebase-admin
-node scripts/export-firestore.mjs /path/to/service-account.json   # → firestore-export.json
-npm run admin -- import firestore-export.json
-```
-
-Firestore document ids are kept, so existing `/lists/<id>` URLs keep working.

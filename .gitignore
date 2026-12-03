@@ -7,13 +7,9 @@ node_modules
 .env
 dist
 .DS_Store
-.firebase
 
 .claude
-.firebaserc
-firebase.json
 
 # Cloudflare
 .dev.vars*
 .wrangler
-firestore-export*.json
