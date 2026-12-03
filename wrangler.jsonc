@@ -19,6 +19,10 @@
 
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
 
+  // Cloudflare creates the DNS record and certificate for this hostname.
+  // It fails if another DNS record for lists.jyrki.dev already exists.
+  "routes": [{ "pattern": "lists.jyrki.dev", "custom_domain": true }],
+
   "observability": { "enabled": true }
 
   // Secrets (set with `wrangler secret put`, or in .dev.vars locally):
