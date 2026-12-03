@@ -12,3 +12,8 @@ dist
 .claude
 .firebaserc
 firebase.json
+
+# Cloudflare
+.dev.vars*
+.wrangler
+firestore-export*.json

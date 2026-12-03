@@ -14,50 +14,35 @@
 </template>
 
 <script setup>
-import { useDocument, useCollection, useFirestore } from 'vuefire'
-import {
-  collection, doc, updateDoc, addDoc, deleteDoc,
-  orderBy, where, query, writeBatch, and, getDocs, Timestamp,
-} from 'firebase/firestore'
+import { newId } from '#shared/protocol'
 
 definePageMeta({ middleware: ['auth'] })
 
 const route = useRoute()
-const firestore = useFirestore()
+const store = useStore()
+const listId = route.params.id
 
-const listRef = doc(collection(firestore, 'lists'), route.params.id)
-const itemsRef = collection(firestore, 'lists', route.params.id, 'items')
-
-const list = useDocument(listRef)
+const list = computed(() => store.lists.value.find(l => l.id === listId) ?? null)
 
 useHead({ title: () => list.value?.title || 'List' })
 
-watch(list, (next) => {
-  if (next === null) {
-    throw createError({ statusCode: 404, statusMessage: 'List not found', fatal: true })
+// Only trust "missing" once the server has answered; the offline cache may
+// predate a list created on another device.
+watch([list, store.synced], ([next, synced]) => {
+  if (synced && next === null) {
+    throw createError({ statusCode: 404, statusMessage: 'List not found', message: 'This list doesn’t exist (anymore).', fatal: true })
   }
-})
+}, { immediate: true })
 
-const openItems = useCollection(query(
-  itemsRef,
-  where('is_bought', '==', false),
-  orderBy('sort_order', 'desc'),
-))
-
-const boughtItems = useCollection(query(
-  itemsRef,
-  and(
-    where('is_bought', '==', true),
-    where('updated_at', '>=', Timestamp.fromMillis(Date.now() - 86400000)),
-  ),
-))
+const openItems = computed(() => store.openItems(listId))
+const boughtItems = computed(() => store.boughtItems(listId))
 
 const mappedList = computed(() => ({
-  id: route.params.id,
+  id: listId,
   name: list.value?.title ?? '',
   items: [
-    ...(openItems.value ?? []).map(i => ({ id: i.id, text: i.name ?? '', done: false })),
-    ...(boughtItems.value ?? []).map(i => ({ id: i.id, text: i.name ?? '', done: true })),
+    ...openItems.value.map(i => ({ id: i.id, text: i.name, done: false })),
+    ...boughtItems.value.map(i => ({ id: i.id, text: i.name, done: true })),
   ],
 }))
 
@@ -65,71 +50,37 @@ function goBack() {
   return navigateTo('/')
 }
 
-function touchList() {
-  return updateDoc(listRef, { updated_at: Timestamp.now() })
-}
-
-async function renameList(_id, name) {
-  await updateDoc(listRef, { title: name, updated_at: Timestamp.now() })
+function renameList(_id, name) {
+  store.mutate({ type: 'list.rename', id: listId, title: name })
 }
 
 async function deleteList() {
-  const snap = await getDocs(itemsRef)
-  const batch = writeBatch(firestore)
-  snap.forEach(d => batch.delete(d.ref))
-  batch.delete(listRef)
-  await batch.commit()
+  store.mutate({ type: 'list.delete', id: listId })
   await navigateTo('/')
 }
 
-async function addItem(_id, text) {
-  await Promise.all([
-    addDoc(itemsRef, {
-      name: text,
-      is_bought: false,
-      sort_order: (openItems.value?.length ?? 0) + 1,
-      updated_at: Timestamp.now(),
-    }),
-    touchList(),
-  ])
+function addItem(_id, text) {
+  store.mutate({ type: 'item.add', listId, id: newId(), name: text })
 }
 
-async function toggleItem(_id, itemId) {
-  const it = (openItems.value ?? []).find(i => i.id === itemId)
-       ?? (boughtItems.value ?? []).find(i => i.id === itemId)
-  if (!it) return
-  await Promise.all([
-    updateDoc(doc(itemsRef, itemId), {
-      is_bought: !it.is_bought,
-      updated_at: Timestamp.now(),
-    }),
-    touchList(),
-  ])
+function toggleItem(_id, itemId) {
+  const bought = boughtItems.value.some(i => i.id === itemId)
+  const open = openItems.value.some(i => i.id === itemId)
+  if (!bought && !open) return
+  store.mutate({ type: 'item.setBought', listId, id: itemId, isBought: !bought })
 }
 
-async function changeItem(_id, itemId, text) {
-  await Promise.all([
-    updateDoc(doc(itemsRef, itemId), { name: text }),
-    touchList(),
-  ])
+function changeItem(_id, itemId, text) {
+  store.mutate({ type: 'item.rename', listId, id: itemId, name: text })
 }
 
-async function removeItem(_id, itemId) {
-  await Promise.all([
-    deleteDoc(doc(itemsRef, itemId)),
-    touchList(),
-  ])
+function removeItem(_id, itemId) {
+  store.mutate({ type: 'item.remove', listId, id: itemId })
 }
 
-async function reorderItems(_id, items) {
-  // `items` is the full list (open then completed). Only open items have a
-  // meaningful sort_order; rewrite them top-to-bottom.
-  const open = items.filter(i => !i.done)
-  const batch = writeBatch(firestore)
-  open.forEach((it, idx) => {
-    batch.update(doc(itemsRef, it.id), { sort_order: open.length - idx })
-  })
-  batch.update(listRef, { updated_at: Timestamp.now() })
-  await batch.commit()
+function reorderItems(_id, items) {
+  // `items` is the full list (open then completed); only open items are ranked.
+  const order = items.filter(i => !i.done).map(i => i.id)
+  store.mutate({ type: 'items.reorder', listId, order })
 }
 </script>
