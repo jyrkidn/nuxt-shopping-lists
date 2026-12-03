@@ -1,13 +1,13 @@
-export default defineNuxtRouteMiddleware(async (to, from) => {
-  const user = await getCurrentUser()
+export default defineNuxtRouteMiddleware(async (to) => {
+  const auth = useAuth()
+  const user = auth.checked.value ? auth.user.value : await auth.refresh()
 
-  // redirect the user to the login page
   if (!user) {
-    return navigateTo({
-      path: '/login',
-      query: {
-        redirect: to.fullPath,
-      },
-    })
+    return navigateTo({ path: '/login', query: { redirect: to.fullPath } })
   }
+
+  useStore().connect(() => {
+    auth.forget()
+    navigateTo({ path: '/login', query: { redirect: useRoute().fullPath } })
+  })
 })

@@ -12,8 +12,6 @@ export default defineNuxtConfig({
   },
 
   modules: [
-    // ... other modules
-    'nuxt-vuefire',
     '@pinia/nuxt',
     '@vite-pwa/nuxt',
   ],
@@ -43,6 +41,7 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
+      navigateFallbackDenylist: [/^\/api\//, /^\/ws$/],
       globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       cleanupOutdatedCaches: true,
       clientsClaim: true,
@@ -89,17 +88,23 @@ export default defineNuxtConfig({
     },
   },
 
-  // Public keys that are exposed to the client
-  vuefire: {
-    auth: true,
-    config: {
-      apiKey: process.env.NUXT_PUBLIC_FIREBASE_APIKEY,
-      authDomain: process.env.NUXT_PUBLIC_FIREBASE_AUTHDOMAIN,
-      databaseURL: process.env.NUXT_PUBLIC_FIREBASE_DATABASEURL,
-      projectId: process.env.NUXT_PUBLIC_FIREBASE_PROJECTID,
-      storageBucket: process.env.NUXT_PUBLIC_FIREBASE_STORAGEBUCKET,
-      messagingSenderId: process.env.NUXT_PUBLIC_FIREBASE_MESSAGINGSENDERID,
-      appId: process.env.NUXT_PUBLIC_FIREBASE_APPID,
-    }
-  }
+  runtimeConfig: {
+    public: {
+      // Empty means same origin (production).
+      wsUrl: '',
+    },
+  },
+
+  // In development the Worker runs separately (`npm run dev:worker`, port
+  // 8787). API calls are proxied to it; the WebSocket connects to it directly
+  // because the dev proxy doesn't forward upgrades. The session cookie is
+  // shared since cookies don't depend on the port.
+  $development: {
+    runtimeConfig: { public: { wsUrl: 'ws://localhost:8787/ws' } },
+    nitro: {
+      devProxy: {
+        '/api': { target: 'http://localhost:8787/api', changeOrigin: false },
+      },
+    },
+  },
 })
